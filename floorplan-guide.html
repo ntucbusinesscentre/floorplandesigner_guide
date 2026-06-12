@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NTUC Spaces — Floorplan Designer Guide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --ntuc-red: #b90504;
+      --ntuc-dark: #1a1a2e;
+      --ntuc-white: #ffffff;
+      --slide-bg: #f8f9fc;
+      --accent: #0066b3;
+      --accent-light: #e8f4fd;
+      --green: #28a745;
+      --gold: #f0ad4e;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--ntuc-dark);
+      color: #333;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ===== Slide Container ===== */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 80px;
+      background: var(--slide-bg);
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.exit-left {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ===== Title Slide ===== */
+    .slide.title-slide {
+      background: linear-gradient(135deg, var(--ntuc-dark) 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+      text-align: center;
+    }
+
+    .title-slide .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .title-slide .logo-row img {
+      height: 70px;
+      border-radius: 14px;
+    }
+
+    .title-slide h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .title-slide h1 span {
+      background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-slide .subtitle {
+      font-size: 1.3rem;
+      opacity: 0.8;
+      font-weight: 400;
+      margin-bottom: 40px;
+    }
+
+    .title-slide .start-hint {
+      font-size: 0.95rem;
+      opacity: 0.5;
+      animation: pulse-hint 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-hint {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+
+    /* ===== Content Slides ===== */
+    .slide-header {
+      width: 100%;
+      max-width: 1000px;
+      margin-bottom: 36px;
+      text-align: center;
+    }
+
+    .slide-header .step-badge {
+      display: inline-block;
+      background: var(--ntuc-red);
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .slide-header h2 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--ntuc-dark);
+      margin-bottom: 8px;
+    }
+
+    .slide-header p {
+      font-size: 1.05rem;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .slide-body {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ===== Feature Cards ===== */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid #eee;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .feature-card .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ntuc-dark);
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .icon-red { background: rgba(185,5,4,0.1); color: var(--ntuc-red); }
+    .icon-blue { background: var(--accent-light); color: var(--accent); }
+    .icon-green { background: rgba(40,167,69,0.1); color: var(--green); }
+    .icon-gold { background: rgba(240,173,78,0.12); color: #d68910; }
+    .icon-purple { background: rgba(108,52,131,0.1); color: #6c3483; }
+
+    /* ===== Step List ===== */
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: white;
+      padding: 20px 24px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-left: 4px solid var(--ntuc-red);
+    }
+
+    .step-list .step-num {
+      background: var(--ntuc-red);
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .step-list .step-text {
+      flex: 1;
+    }
+
+    .step-list .step-text strong {
+      color: var(--ntuc-dark);
+    }
+
+    .step-list .step-text p {
+      font-size: 0.92rem;
+      color: #555;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* ===== Keyboard Shortcut Tags ===== */
+    kbd {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.82rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      background: #f0f0f0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      color: #333;
+    }
+
+    /* ===== Colour Coding Table ===== */
+    .colour-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .colour-table thead th {
+      background: var(--ntuc-dark);
+      color: white;
+      padding: 14px 20px;
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .colour-table tbody td {
+      padding: 16px 20px;
+      background: white;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+
+    .colour-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .colour-table tbody tr:hover td {
+      background: #fafbfe;
+    }
+
+    .colour-swatch {
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      border-radius: 6px;
+      vertical-align: middle;
+      margin-right: 10px;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .swatch-red-solid { background: rgba(185,5,4,0.25); border-color: #b90504; }
+    .swatch-red-glow { 
+      background: rgba(255,0,0,0.15); 
+      border: 2px solid rgba(255,0,0,0.8);
+      box-shadow: 0 0 8px rgba(255,0,0,0.4);
+      animation: table-pulse-red 1.5s ease-in-out infinite;
+    }
+    @keyframes table-pulse-red {
+      0%, 100% { box-shadow: 0 0 6px rgba(255,0,0,0.3); }
+      50% { box-shadow: 0 0 14px rgba(255,0,0,0.6); }
+    }
+    .swatch-blue-glow { 
+      background: rgba(0,120,255,0.12); 
+      border: 2px solid rgba(0,120,255,0.85);
+      box-shadow: 0 0 8px rgba(0,120,255,0.35);
+    }
+    .swatch-green { background: rgba(40,167,69,0.25); border-color: #28a745; }
+    .swatch-blue-dash { 
+      background: rgba(0,120,200,0.06); 
+      border: 2px dashed #0078d4; 
+    }
+    .swatch-grid { 
+      background: repeating-linear-gradient(90deg, #e8edf2 0px, #e8edf2 1px, transparent 1px, transparent 18px),
+                  repeating-linear-gradient(0deg, #e8edf2 0px, #e8edf2 1px, transparent 1px, transparent 18px);
+      background-color: #f5f7fb;
+    }
+
+    /* ===== Navigation ===== */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(26, 26, 46, 0.95);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      z-index: 999;
+    }
+
+    .nav-bar .slide-counter {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .nav-bar .nav-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-bar button {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: white;
+      padding: 8px 22px;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .nav-bar button:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .nav-bar button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* ===== Progress Bar ===== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ntuc-red), #ee5a24);
+      transition: width 0.4s ease;
+      z-index: 1000;
+    }
+
+    /* ===== Tip Boxes ===== */
+    .tip-box {
+      background: linear-gradient(135deg, #fff9e6, #fff3cd);
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      color: #856404;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tip-box i {
+      font-size: 1.1rem;
+      margin-top: 2px;
+    }
+
+    /* ===== Two Column Layout ===== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .col-card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid #eee;
+    }
+
+    .col-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--ntuc-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-card li {
+      font-size: 0.9rem;
+      color: #555;
+      line-height: 1.5;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .col-card li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--ntuc-red);
+      font-weight: 700;
+    }
+
+    /* ===== Room Cards ===== */
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .room-chip {
+      background: white;
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #eee;
+    }
+
+    .room-chip i {
+      font-size: 1.5rem;
+      color: var(--ntuc-red);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .room-chip strong {
+      font-size: 0.88rem;
+      color: var(--ntuc-dark);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .room-chip span {
+      font-size: 0.78rem;
+      color: #888;
+    }
+
+    /* ===== End Slide ===== */
+    .slide.end-slide {
+      background: linear-gradient(135deg, var(--ntuc-dark) 0%, #0f3460 100%);
+      color: white;
+      text-align: center;
+    }
+
+    .end-slide h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .end-slide p {
+      font-size: 1.1rem;
+      opacity: 0.7;
+      max-width: 500px;
+    }
+
+    .end-slide .contact-row {
+      margin-top: 30px;
+      display: flex;
+      gap: 30px;
+      font-size: 0.95rem;
+      opacity: 0.6;
+    }
+
+    .end-slide .contact-row i {
+      margin-right: 8px;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .slide { padding: 40px 30px; }
+      .slide-header h2 { font-size: 1.6rem; }
+      .feature-grid, .two-col { grid-template-columns: 1fr; }
+      .room-grid { grid-template-columns: repeat(2, 1fr); }
+      .title-slide h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ===== SLIDE 1: Title ===== -->
+  <div class="slide title-slide active" data-slide="0">
+    <div class="logo-row">
+      <img src="https://i.ibb.co/Rp4mjKsL/NTUC-logo-spaces.png" alt="NTUC Spaces">
+    </div>
+    <h1>AI Floorplan Designer<br><span>User Guide</span></h1>
+    <p class="subtitle">A step-by-step walkthrough of the NTUC Spaces Floorplan Designer</p>
+    <p class="start-hint"><i class="fa-solid fa-arrow-right"></i> &nbsp;Press <kbd>→</kbd> or click Next to begin</p>
+  </div>
+
+  <!-- ===== SLIDE 2: Overview ===== -->
+  <div class="slide" data-slide="1">
+    <div class="slide-header">
+      <div class="step-badge">Overview</div>
+      <h2>What is the Floorplan Designer?</h2>
+      <p>An interactive drag-and-drop tool to plan furniture layouts for NTUC Biz Centre venues — powered by AI.</p>
+    </div>
+    <div class="slide-body">
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="card-icon icon-red"><i class="fa-solid fa-pen-ruler"></i></div>
+          <h3>Drag & Drop Design</h3>
+          <p>Place tables, chairs, stages, and more directly onto accurate floorplans with real-time feedback.</p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon icon-purple"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <h3>AI-Powered Setup</h3>
+          <p>Describe your event and let AI generate optimal furniture layouts automatically.</p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon icon-blue"><i class="fa-solid fa-robot"></i></div>
+          <h3>AI Chatbot</h3>
+          <p>Chat with our AI assistant to get venue recommendations based on your event needs.</p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon icon-green"><i class="fa-solid fa-floppy-disk"></i></div>
+          <h3>Save & Export</h3>
+          <p>Save your designs, load them later, or download as a professional PDF.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 3: Choose a Room ===== -->
+  <div class="slide" data-slide="2">
+    <div class="slide-header">
+      <div class="step-badge">Step 1</div>
+      <h2>Choose Your Venue</h2>
+      <p>Browse the venue cards on the homepage and click <strong>"Design Floorplan"</strong> on any room to open its designer.</p>
+    </div>
+    <div class="slide-body">
+      <div class="room-grid">
+        <div class="room-chip">
+          <i class="fa-solid fa-theater-masks"></i>
+          <strong>Stephen Riady Auditorium</strong>
+          <span>Level 7 · 550 pax</span>
+        </div>
+        <div class="room-chip">
+          <i class="fa-solid fa-champagne-glasses"></i>
+          <strong>Mezzanine Lounge</strong>
+          <span>Level 7 · Events & receptions</span>
+        </div>
+        <div class="room-chip">
+          <i class="fa-solid fa-door-open"></i>
+          <strong>Holding Room</strong>
+          <span>Level 7 · VIP & breakout</span>
+        </div>
+        <div class="room-chip">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <strong>Training Rooms</strong>
+          <span>Level 7 & 8 · 160 pax</span>
+        </div>
+        <div class="room-chip">
+          <i class="fa-solid fa-building-columns"></i>
+          <strong>Level 7 Foyer</strong>
+          <span>Level 7 · Registration / booths</span>
+        </div>
+        <div class="room-chip">
+          <i class="fa-solid fa-building"></i>
+          <strong>Level 8 Foyer</strong>
+          <span>Level 8 · Networking</span>
+        </div>
+      </div>
+      <div class="tip-box">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>You can also use the <strong>Room Tabs</strong> at the top of the designer to switch between rooms without going back to the homepage.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 4: Furniture Inventory ===== -->
+  <div class="slide" data-slide="3">
+    <div class="slide-header">
+      <div class="step-badge">Step 2</div>
+      <h2>Drag Furniture onto the Floorplan</h2>
+      <p>The left sidebar shows all available furniture. Each item displays its count (used / max).</p>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div class="col-card">
+          <h3><i class="fa-solid fa-couch" style="color:var(--ntuc-red)"></i> Available Furniture</h3>
+          <ul>
+            <li><strong>Rectangular Table</strong> — 6' × 2'8" (up to 30)</li>
+            <li><strong>Round Table</strong> — 4'10" ø (up to 10)</li>
+            <li><strong>Chair</strong> — 1'7" × 1'7" (up to 160)</li>
+            <li><strong>Flip Chart</strong> — 2' × 4' (up to 10)</li>
+            <li><strong>Partition</strong> — 4'11" × 1'10" (up to 6)</li>
+            <li><strong>Portable Stage</strong> — 14' × 3'11" (1 only)</li>
+            <li><strong>Standing Mic</strong> — 1' × 2'8" (up to 4)</li>
+            <li><strong>Jumbo Bin</strong> — 2' × 2' (up to 4)</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <h3><i class="fa-solid fa-hand-pointer" style="color:var(--accent)"></i> How to Place</h3>
+          <ul>
+            <li>Click and hold any furniture item from the sidebar</li>
+            <li>Drag it over the floorplan area</li>
+            <li>Release to drop it — the item snaps into place</li>
+            <li>The counter updates automatically (e.g. <strong style="color:var(--ntuc-red)">5 / 10</strong>)</li>
+            <li>If the counter shows red, you've reached the max limit</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 5: Move, Rotate, Remove ===== -->
+  <div class="slide" data-slide="4">
+    <div class="slide-header">
+      <div class="step-badge">Step 3</div>
+      <h2>Move, Rotate & Remove Furniture</h2>
+      <p>Interact with placed furniture using mouse actions.</p>
+    </div>
+    <div class="slide-body">
+      <ul class="step-list">
+        <li>
+          <div class="step-num"><i class="fa-solid fa-arrows-up-down-left-right" style="font-size:0.8rem"></i></div>
+          <div class="step-text">
+            <strong>Move — Left-click & Drag</strong>
+            <p>Click on any placed furniture item and drag it to a new position. The system prevents you from placing items outside the room or in restricted areas.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num"><i class="fa-solid fa-rotate" style="font-size:0.8rem"></i></div>
+          <div class="step-text">
+            <strong>Rotate — Right-click & Drag</strong>
+            <p>Right-click on a furniture item and drag in a circular motion to rotate it freely to any angle.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num"><i class="fa-solid fa-trash-can" style="font-size:0.8rem"></i></div>
+          <div class="step-text">
+            <strong>Remove — Double-click</strong>
+            <p>Double-click any placed item to instantly remove it from the floorplan. The inventory counter updates automatically.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 6: Group Selection ===== -->
+  <div class="slide" data-slide="5">
+    <div class="slide-header">
+      <div class="step-badge">Step 4</div>
+      <h2>Group Select & Move Together</h2>
+      <p>Select multiple furniture items and move them as a group — perfect for repositioning entire table clusters.</p>
+    </div>
+    <div class="slide-body">
+      <ul class="step-list">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <strong>Select items: </strong> Hold <kbd>Ctrl</kbd> and click each furniture piece to add it to your selection. Selected items glow <strong style="color:#0078ff">blue</strong>.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <strong>Move the group: </strong> Drag any selected item — all selected items move together, maintaining their relative positions.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <strong>Deselect: </strong> Press <kbd>Esc</kbd>, click on empty floor space, or click the <strong>✕ Deselect</strong> badge at the bottom.</p>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>A floating badge at the bottom shows how many items are selected. You can also use the <strong>Clear Selection</strong> button in the toolbar.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 7: AI Setup Generator ===== -->
+  <div class="slide" data-slide="6">
+    <div class="slide-header">
+      <div class="step-badge">Step 5</div>
+      <h2><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--ntuc-red)"></i> Generate Setup with AI</h2>
+      <p>Let AI design your layout automatically based on a text description.</p>
+    </div>
+    <div class="slide-body">
+      <ul class="step-list">
+        <li>
+          <div class="step-num">1</div>
+          <div class="step-text">
+            <strong>Click "Generate Setup with AI"</strong>
+            <p>Located in the bottom toolbar of the floorplan designer.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div class="step-text">
+            <strong>Describe your event</strong>
+            <p>Type a natural language prompt, e.g. <em>"5 round tables with 10 chairs each for a dinner"</em> or <em>"Theatre setup for 100 people"</em>.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div class="step-text">
+            <strong>Choose from AI-generated options</strong>
+            <p>The AI generates 2 layout options. Review the descriptions and click <strong>"Apply This Setup"</strong> on the one you prefer.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div class="step-text">
+            <strong>Fine-tune the layout</strong>
+            <p>After applying, you can still drag, rotate, or remove individual items to perfect the design.</p>
+          </div>
+        </li>
+      </ul>
+      <div class="tip-box">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>The AI is aware of restricted zones (entrances, stairs, fixed seating) and avoids placing furniture on them. It also orients furniture toward the stage/screen when applicable.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 8: AI Chatbot ===== -->
+  <div class="slide" data-slide="7">
+    <div class="slide-header">
+      <div class="step-badge">Step 6</div>
+      <h2><i class="fa-solid fa-robot" style="color:var(--ntuc-red)"></i> AI Chatbot Assistant</h2>
+      <p>Get smart venue recommendations by chatting naturally with our AI assistant.</p>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div class="col-card">
+          <h3><i class="fa-solid fa-comment-dots" style="color:var(--accent)"></i> How to Use</h3>
+          <ul>
+            <li>Click the red <strong>"Ask AI"</strong> button (bottom-right corner)</li>
+            <li>Describe your event: type, guest count, special needs</li>
+            <li>The AI recommends the best venue(s) with a <strong style="color:var(--green)">★ BEST MATCH</strong> tag</li>
+            <li>Each card shows capacity, features, and a personalised reason</li>
+            <li>Click <strong>"Design Floorplan →"</strong> on any card to jump straight to the designer</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <h3><i class="fa-solid fa-comments" style="color:var(--green)"></i> Example Prompts</h3>
+          <ul>
+            <li>"I need a room for a company dinner for 200 pax"</li>
+            <li>"What's the best space for a 50-person workshop?"</li>
+            <li>"I need a venue with a stage for an awards ceremony"</li>
+            <li>"Which room has built-in AV equipment?"</li>
+            <li>"I'm hosting a networking cocktail for 80 people"</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 9: Save & Export ===== -->
+  <div class="slide" data-slide="8">
+    <div class="slide-header">
+      <div class="step-badge">Step 7</div>
+      <h2>Save, Load & Export</h2>
+      <p>Your designs are saved locally in your browser and can be exported as PDF documents.</p>
+    </div>
+    <div class="slide-body">
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="card-icon icon-blue"><i class="fa-solid fa-floppy-disk"></i></div>
+          <h3>Save Floorplan</h3>
+          <p>Click <strong>Save Floorplan</strong> to store your layout with a name and optional description. Saved to your browser's local storage.</p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon icon-green"><i class="fa-solid fa-folder-open"></i></div>
+          <h3>Load Floorplan</h3>
+          <p>Click <strong>Load Floorplan</strong> to view all saved designs and restore any previous layout with one click.</p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon icon-red"><i class="fa-solid fa-file-pdf"></i></div>
+          <h3>Download as PDF</h3>
+          <p>Export your current floorplan as a professional PDF document, perfect for sharing with event organisers or printing.</p>
+        </div>
+        <div class="feature-card">
+          <div class="card-icon icon-gold"><i class="fa-solid fa-rotate-left"></i></div>
+          <h3>Reset</h3>
+          <p>Click <strong>Reset</strong> to clear all placed furniture and start with a clean floorplan.</p>
+        </div>
+      </div>
+      <div class="tip-box">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>Preset layouts are available for the Training Room: <strong>Theatre Setup</strong> and <strong>Round Table Setup</strong> for quick starts.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 10: Colour Coding Table ===== -->
+  <div class="slide" data-slide="9">
+    <div class="slide-header">
+      <div class="step-badge">Reference</div>
+      <h2>Colour Coding Guide</h2>
+      <p>Understanding the visual indicators on the floorplan designer.</p>
+    </div>
+    <div class="slide-body">
+      <table class="colour-table">
+        <thead>
+          <tr>
+            <th style="width:60px">Colour</th>
+            <th style="width:180px">Name</th>
+            <th>Meaning</th>
+            <th style="width:180px">Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="colour-swatch swatch-red-solid"></span></td>
+            <td><strong style="color:#b90504">Red Shaded Area</strong></td>
+            <td>Restricted zone — <strong>no furniture</strong> can be placed here. These are fixed architectural elements.</td>
+            <td>Entrances, fixed seats, lifts, stairs, restrooms</td>
+          </tr>
+          <tr>
+            <td><span class="colour-swatch swatch-red-glow"></span></td>
+            <td><strong style="color:#cc0000">Red Pulsing Glow</strong></td>
+            <td>Overlap detected — furniture is colliding with another item or a restricted zone. <strong>Move it!</strong></td>
+            <td>Two chairs stacked, table on entrance</td>
+          </tr>
+          <tr>
+            <td><span class="colour-swatch swatch-blue-glow"></span></td>
+            <td><strong style="color:#0078ff">Blue Glow</strong></td>
+            <td>Item is <strong>selected</strong> for group move. <kbd>Ctrl</kbd>+Click to toggle. Drag any selected item to move all.</td>
+            <td>Group of tables selected together</td>
+          </tr>
+          <tr>
+            <td><span class="colour-swatch swatch-green"></span></td>
+            <td><strong style="color:#28a745">Green Area</strong></td>
+            <td>Stage zone — furniture <strong>can</strong> be placed here. It's a usable area, not restricted.</td>
+            <td>Auditorium stage area</td>
+          </tr>
+          <tr>
+            <td><span class="colour-swatch swatch-blue-dash"></span></td>
+            <td><strong style="color:#0078d4">Blue Dashed Border</strong></td>
+            <td>Room boundary — the overall outline of the usable floor area. Furniture must stay inside.</td>
+            <td>Room walls / perimeter</td>
+          </tr>
+          <tr>
+            <td><span class="colour-swatch swatch-grid"></span></td>
+            <td><strong style="color:#888">Grid Background</strong></td>
+            <td>Open floor area — free to place furniture anywhere within this space.</td>
+            <td>Main usable floor area</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 11: Shortcuts ===== -->
+  <div class="slide" data-slide="10">
+    <div class="slide-header">
+      <div class="step-badge">Quick Reference</div>
+      <h2>Keyboard & Mouse Shortcuts</h2>
+    </div>
+    <div class="slide-body">
+      <table class="colour-table">
+        <thead>
+          <tr>
+            <th style="width:200px">Action</th>
+            <th style="width:220px">Shortcut</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Place furniture</strong></td>
+            <td>Drag from sidebar → floor</td>
+            <td>Drag any furniture item from the inventory panel onto the floorplan</td>
+          </tr>
+          <tr>
+            <td><strong>Move furniture</strong></td>
+            <td>Left-click + drag</td>
+            <td>Click and drag any placed item to reposition it</td>
+          </tr>
+          <tr>
+            <td><strong>Rotate furniture</strong></td>
+            <td>Right-click + drag</td>
+            <td>Right-click and drag in a circle to rotate the item</td>
+          </tr>
+          <tr>
+            <td><strong>Remove furniture</strong></td>
+            <td>Double-click</td>
+            <td>Double-click any placed item to delete it</td>
+          </tr>
+          <tr>
+            <td><strong>Select for group</strong></td>
+            <td><kbd>Ctrl</kbd> + Click</td>
+            <td>Hold Ctrl and click items to add/remove from selection</td>
+          </tr>
+          <tr>
+            <td><strong>Move group</strong></td>
+            <td>Drag any selected item</td>
+            <td>All selected items move together as a unit</td>
+          </tr>
+          <tr>
+            <td><strong>Deselect all</strong></td>
+            <td><kbd>Esc</kbd> or click empty space</td>
+            <td>Clear the current selection</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== SLIDE 12: End ===== -->
+  <div class="slide end-slide" data-slide="11">
+    <div class="logo-row" style="display:flex;align-items:center;gap:18px;margin-bottom:30px;">
+      <img src="https://i.ibb.co/Rp4mjKsL/NTUC-logo-spaces.png" alt="NTUC Spaces" style="height:60px;border-radius:14px;">
+    </div>
+    <h2>You're All Set! 🎉</h2>
+    <p>Start designing your perfect event layout with the NTUC Spaces Floorplan Designer.</p>
+    <div class="contact-row">
+      <span><i class="fa-solid fa-globe"></i> ntucspaces.sg</span>
+      <span><i class="fa-solid fa-envelope"></i> events@ntuc.org.sg</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation Bar -->
+<nav class="nav-bar">
+  <div class="slide-counter" id="slideCounter">Slide 1 of 12</div>
+  <div class="nav-btns">
+    <button id="prevBtn" onclick="navigate(-1)" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
+    <button id="nextBtn" onclick="navigate(1)">Next <i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  function showSlide(index) {
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'exit-left');
+      if (i < index) s.classList.add('exit-left');
+    });
+    slides[index].classList.add('active');
+    document.getElementById('slideCounter').textContent = `Slide ${index + 1} of ${total}`;
+    document.getElementById('prevBtn').disabled = index === 0;
+    document.getElementById('nextBtn').disabled = index === total - 1;
+    document.getElementById('progressBar').style.width = ((index + 1) / total * 100) + '%';
+  }
+
+  function navigate(dir) {
+    const next = current + dir;
+    if (next < 0 || next >= total) return;
+    current = next;
+    showSlide(current);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+  });
+
+  // Init
+  showSlide(0);
+</script>
+
+</body>
+</html>
